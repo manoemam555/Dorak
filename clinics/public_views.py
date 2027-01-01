@@ -3,7 +3,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-
+from django.conf import settings
 from .models import Clinic, Visit
 from .services import BookingError, add_to_queue
 from .views import BookingForm
@@ -13,7 +13,7 @@ def too_many_requests(request):
     # Allow 10 booking attempts per hour for each IP
     key = f"book:{request.META.get('REMOTE_ADDR')}"
     cache.add(key, 0, 3600)
-    return cache.incr(key) > 10
+    return cache.incr(key) > settings.BOOKING_LIMIT
 
 
 def book(request, slug):
