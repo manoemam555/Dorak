@@ -1,0 +1,9 @@
+<meta charset="utf-8">
+<div dir="rtl">
+  {% for message in messages %}<h2>{{ message }}</h2>{% endfor %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">إضافة</button>
+  </form>
+</div>

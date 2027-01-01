@@ -12,6 +12,12 @@ def make_token():
     return secrets.token_urlsafe(16)
 
 
+def normalize_name(name):
+    # Unify common Arabic spelling differences
+    text = " ".join(name.split()).translate(str.maketrans("ةأإآى", "هاااي"))
+    # Remove Arabic diacritics
+    return "".join(c for c in text if not "\u064b" <= c <= "\u0652")
+
 class Clinic(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(unique=True)
@@ -37,13 +43,7 @@ class Patient(models.Model):
         ]
 
     def save(self, *args, **kwargs):
-        # Unify common Arabic spelling differences before comparing
-        table = str.maketrans("ةأإآى", "هاااي")
-        text = " ".join(self.name.split()).translate(table)
-        # Remove Arabic diacritics
-        self.normalized_name = "".join(
-            c for c in text if not "\u064b" <= c <= "\u0652"
-        )
+        self.normalized_name = normalize_name(self.name)
         super().save(*args, **kwargs)
 
 
