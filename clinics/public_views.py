@@ -18,6 +18,8 @@ def too_many_requests(request):
 
 def book(request, slug):
     clinic = get_object_or_404(Clinic, slug=slug)
+    if not clinic.is_active():
+        return HttpResponse("الحجز متوقف حالياً، كلّم العيادة", status=403)
     form = BookingForm(request.POST or None)
 
     if request.method == "POST":

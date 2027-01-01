@@ -48,6 +48,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     "axes.middleware.AxesMiddleware",
+    "clinics.middleware.SubscriptionMiddleware",
 ]
 
 ROOT_URLCONF = 'config.urls'

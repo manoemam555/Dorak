@@ -5,7 +5,9 @@ import secrets
 
 from django.core.exceptions import ValidationError
 from django.db import models
+from datetime import timedelta
 
+from django.utils import timezone
 
 def make_token():
     # Random, hard-to-guess code for the patient's tracking link
@@ -17,17 +19,25 @@ def normalize_name(name):
     text = " ".join(name.split()).translate(str.maketrans("ةأإآى", "هاااي"))
     # Remove Arabic diacritics
     return "".join(c for c in text if not "\u064b" <= c <= "\u0652")
+GRACE_DAYS = 5
 
+def trial_end():
+    # New clinics get a 30-day free trial
+    return timezone.localdate() + timedelta(days=30)
 class Clinic(models.Model):
     name = models.CharField(max_length=100)
     slug = models.SlugField(unique=True)
-    paid_until = models.DateField(null=True, blank=True)
+    paid_until = models.DateField(null=True, blank=True, default=trial_end)
+
     daily_limit = models.PositiveIntegerField(default=50)
 
     def __str__(self):
         return self.name
 
-
+    def is_active(self):
+        if self.paid_until is None:
+            return False
+        return timezone.localdate() <= self.paid_until + timedelta(days=GRACE_DAYS)
 class Patient(models.Model):
     clinic = models.ForeignKey(Clinic, on_delete=models.PROTECT)
     name = models.CharField(max_length=100)
