@@ -1,0 +1,7 @@
+<meta charset="utf-8">
+<h1>Patients</h1>
+<ul>
+  {% for p in patients %}
+    <li><a href="{% url 'patient_edit' p.pk %}">{{ p.name }}</a> - {{ p.phone }}</li>
+  {% endfor %}
+</ul>
