@@ -1,8 +1,13 @@
-
-# Create your models here.
 from django.contrib.auth.models import AbstractUser
+from django.db import models
 
 
 class User(AbstractUser):
-    # Clinic and role will be added in the next task
-    pass
+    class Role(models.TextChoices):
+        DOCTOR = "doctor"
+        SECRETARY = "secretary"
+
+    clinic = models.ForeignKey(
+        "clinics.Clinic", on_delete=models.PROTECT, null=True, blank=True
+    )
+    role = models.CharField(max_length=10, choices=Role.choices, blank=True)
