@@ -1,7 +1,14 @@
-<meta charset="utf-8">
-<h1>Patients</h1>
-<ul>
+{% extends "base.html" %}
+{% block title %}المرضى{% endblock %}
+{% block content %}
+<h4>المرضى</h4>
+<div class="list-group card">
   {% for p in patients %}
-    <li><a href="{% url 'patient_edit' p.pk %}">{{ p.name }}</a> - {{ p.phone }}</li>
+    <a class="list-group-item list-group-item-action" href="{% url 'patient_edit' p.pk %}">
+      {{ p.name }} - {{ p.phone }}
+    </a>
+  {% empty %}
+    <div class="list-group-item text-muted">مفيش مرضى</div>
   {% endfor %}
-</ul>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% if form.non_field_errors %}
+  <div class="alert alert-danger">{{ form.non_field_errors.0 }}</div>
+{% endif %}
+{% for field in form %}
+  <label class="form-label">{% if field.name == "name" %}الاسم{% else %}الموبايل{% endif %}</label>
+  <input class="form-control mb-1" name="{{ field.html_name }}"
+         type="{% if field.name == 'phone' %}tel{% else %}text{% endif %}"
+         value="{{ field.value|default_if_none:'' }}" required>
+  <div class="text-danger small mb-3">{{ field.errors.0 }}</div>
+{% endfor %}

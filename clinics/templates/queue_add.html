@@ -1,9 +1,13 @@
-<meta charset="utf-8">
-<div dir="rtl">
-  {% for message in messages %}<h2>{{ message }}</h2>{% endfor %}
-  <form method="post">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <button type="submit">إضافة</button>
-  </form>
-</div>
+{% extends "base.html" %}
+{% block title %}إضافة مريض{% endblock %}
+{% block content %}
+<a href="{% url 'dashboard' %}">← رجوع للدور</a>
+{% for message in messages %}
+  <div class="alert alert-success fs-3 text-center mt-2">{{ message }}</div>
+{% endfor %}
+<form method="post" class="card p-4 mt-2">
+  {% csrf_token %}
+  {% include "form_fields.html" %}
+  <button class="btn btn-main">إضافة للدور</button>
+</form>
+{% endblock %}
