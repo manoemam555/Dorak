@@ -13,4 +13,9 @@ urlpatterns = [
     path("patients/", clinic_views.patient_list, name="patient_list"),
     path("patients/<int:pk>/", clinic_views.patient_edit, name="patient_edit"),
     path("queue/add/", clinic_views.queue_add, name="queue_add"),
+    path("queue/next/", clinic_views.queue_next, name="queue_next"),
+    path("queue/<int:pk>/absent/", clinic_views.queue_status,
+         {"status": "absent"}, name="queue_absent"),
+    path("queue/<int:pk>/cancel/", clinic_views.queue_status,
+         {"status": "cancelled"}, name="queue_cancel"),
 ]

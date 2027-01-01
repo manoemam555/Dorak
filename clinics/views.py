@@ -8,7 +8,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 import re
 from django import forms
 from django.contrib import messages
+from django.views.decorators.http import require_POST
 
+from .services import call_next, change_status
 from .services import BookingError, add_to_queue
 from .models import Patient
 
@@ -72,3 +74,17 @@ def queue_add(request):
             messages.success(request, f"رقم الدور: {visit.queue_number}")
             return redirect("queue_add")
     return render(request, "queue_add.html", {"form": form})
+
+@require_POST
+@staff_required
+def queue_next(request):
+    value = request.POST.get("current", "")
+    call_next(request.user.clinic, int(value) if value.isdecimal() else -1)
+    return redirect("dashboard")
+
+
+@require_POST
+@staff_required
+def queue_status(request, pk, status):
+    change_status(request.user.clinic, pk, status)
+    return redirect("dashboard")
