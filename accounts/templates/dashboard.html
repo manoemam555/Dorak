@@ -3,6 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Refresh every 10 seconds -->
+  <meta http-equiv="refresh" content="10">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
   <title>{{ user.clinic.name }}</title>
 </head>
@@ -10,16 +12,24 @@
 <div class="container py-4" style="max-width: 600px">
   <h3>{{ user.clinic.name }}</h3>
   <a class="btn btn-outline-primary mb-3" href="{% url 'queue_add' %}">إضافة مريض</a>
+  {% if user.role == "doctor" %}
+    <a class="btn btn-outline-dark mb-3" href="{% url 'summary' %}">ملخص اليوم</a>
+  {% endif %}
 
   <div class="card text-center p-4 mb-3">
     <div>الدور الحالي</div>
     <div class="display-1">{{ current.queue_number|default:"-" }}</div>
-    <div class="mb-3">{{ current.patient.name }}</div>
+    <div class="mb-2">{{ current.patient.name }}</div>
+    {% if current %}
+      <div class="mb-3">{% include "pay_button.html" with v=current %}</div>
+    {% endif %}
+
     <form method="post" action="{% url 'queue_next' %}">
       {% csrf_token %}
       <input type="hidden" name="current" value="{{ current.pk|default:0 }}">
       <button class="btn btn-success btn-lg w-100">التالي</button>
     </form>
+
     {% if current %}
     <form method="post" action="{% url 'queue_absent' current.pk %}">
       {% csrf_token %}
@@ -28,17 +38,33 @@
     {% endif %}
   </div>
 
+  <h5>في الانتظار</h5>
   <ul class="list-group mb-3">
     {% for v in waiting %}
-    <li class="list-group-item d-flex justify-content-between">
+    <li class="list-group-item d-flex justify-content-between align-items-center">
       <span>{{ v.queue_number }} - {{ v.patient.name }}</span>
-      <form method="post" action="{% url 'queue_cancel' v.pk %}">
-        {% csrf_token %}
-        <button class="btn btn-sm btn-outline-danger">إلغاء</button>
-      </form>
+      <div class="d-flex gap-2">
+        {% include "pay_button.html" %}
+        <form method="post" action="{% url 'queue_cancel' v.pk %}">
+          {% csrf_token %}
+          <button class="btn btn-sm btn-outline-danger">إلغاء</button>
+        </form>
+      </div>
     </li>
     {% empty %}
     <li class="list-group-item">مفيش حد مستني</li>
+    {% endfor %}
+  </ul>
+
+  <h5>خلصوا</h5>
+  <ul class="list-group mb-3">
+    {% for v in done %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+      <span>{{ v.queue_number }} - {{ v.patient.name }}</span>
+      {% include "pay_button.html" %}
+    </li>
+    {% empty %}
+    <li class="list-group-item">لسه محدش خلص</li>
     {% endfor %}
   </ul>
 

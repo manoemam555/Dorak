@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.shortcuts import render
 from django.utils import timezone
-
+from django.db.models import Count, Q
 from clinics.models import Visit
 
 
@@ -22,6 +22,7 @@ def dashboard(request):
     return render(request, "dashboard.html", {
         "current": visits.filter(status="current").first(),
         "waiting": visits.filter(status="waiting"),
+        "done": visits.filter(status="done"),
     })
 
 
@@ -30,4 +31,14 @@ def summary(request):
     # Money summary is for the clinic's doctor only
     if not request.user.clinic or request.user.role != "doctor":
         raise PermissionDenied
-    return render(request, "summary.html")
+
+    stats = Visit.objects.filter(
+        clinic=request.user.clinic, date=timezone.localdate()
+    ).aggregate(
+        total=Count("id", filter=~Q(status="cancelled")),
+        done=Count("id", filter=Q(status="done")),
+        absent=Count("id", filter=Q(status="absent")),
+        cancelled=Count("id", filter=Q(status="cancelled")),
+        paid=Count("id", filter=Q(is_paid=True) & ~Q(status="cancelled")),
+    )
+    return render(request, "summary.html", stats)

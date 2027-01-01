@@ -1,0 +1,7 @@
+<form method="post" action="{% url 'queue_paid' v.pk %}" class="d-inline">
+  {% csrf_token %}
+  <input type="hidden" name="paid" value="{% if v.is_paid %}0{% else %}1{% endif %}">
+  <button class="btn btn-sm {% if v.is_paid %}btn-success{% else %}btn-outline-secondary{% endif %}">
+    {% if v.is_paid %}دفع ✓{% else %}لسه مادفعش{% endif %}
+  </button>
+</form>

@@ -9,7 +9,10 @@ import re
 from django import forms
 from django.contrib import messages
 from django.views.decorators.http import require_POST
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
 
+from .models import Visit
 from .services import call_next, change_status
 from .services import BookingError, add_to_queue
 from .models import Patient
@@ -87,4 +90,15 @@ def queue_next(request):
 @staff_required
 def queue_status(request, pk, status):
     change_status(request.user.clinic, pk, status)
+    return redirect("dashboard")
+
+@require_POST
+@staff_required
+def queue_paid(request, pk):
+    # Only today's visits of this clinic
+    visit = get_object_or_404(
+        Visit, pk=pk, clinic=request.user.clinic, date=timezone.localdate()
+    )
+    visit.is_paid = request.POST.get("paid") == "1"
+    visit.save()
     return redirect("dashboard")
