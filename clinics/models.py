@@ -73,6 +73,8 @@ class Visit(models.Model):
         max_length=10, choices=Status.choices, default=Status.WAITING
     )
     is_paid = models.BooleanField(default=False)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
     token = models.CharField(
         max_length=32, unique=True, default=make_token, editable=False
     )

@@ -1,10 +1,11 @@
 from django.db import transaction
 from django.db.models import Max
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
 from .models import Clinic, Patient, Visit, normalize_name
 
-from django.shortcuts import get_object_or_404
+
 class BookingError(Exception):
     pass
 
@@ -33,6 +34,7 @@ def add_to_queue(clinic, name, phone):
         clinic=clinic, patient=patient, date=today, queue_number=last + 1
     )
 
+
 @transaction.atomic
 def call_next(clinic, expected_current):
     Clinic.objects.select_for_update().get(pk=clinic.pk)
@@ -42,13 +44,16 @@ def call_next(clinic, expected_current):
     # Ignore a double click or an outdated page
     if (current.pk if current else 0) != expected_current:
         return
+
     if current:
         current.status = "done"
+        current.finished_at = timezone.now()  # visit ended
         current.save()
 
     waiting = visits.filter(status="waiting").order_by("queue_number").first()
     if waiting:
         waiting.status = "current"
+        waiting.started_at = timezone.now()  # visit started
         waiting.save()
 
 

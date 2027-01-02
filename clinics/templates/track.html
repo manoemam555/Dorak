@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="15">{% endblock %}
 {% block title %}دورك{% endblock %}
 {% block content %}
+<div id="live">
 <h4 class="text-center mb-3">{{ visit.clinic.name }}</h4>
 <div class="card p-4 text-center">
   <div class="text-muted">رقمك</div>
@@ -19,4 +19,6 @@
     <p>راجع السكرتيرة</p>
   {% endif %}
 </div>
+</div>
+{% include "live.html" %}
 {% endblock %}

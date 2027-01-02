@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% block head %}<meta http-equiv="refresh" content="10">{% endblock %}
 {% block title %}{{ user.clinic.name }}{% endblock %}
 {% block content %}
+<div id="live">
 <h4>{{ user.clinic.name }}</h4>
 <div class="d-flex gap-2 mb-3">
   <a class="btn btn-main" href="{% url 'queue_add' %}">+ إضافة مريض</a>
@@ -59,4 +59,6 @@
   <li class="list-group-item text-muted">لسه محدش خلص</li>
   {% endfor %}
 </ul>
+</div>
+{% include "live.html" %}
 {% endblock %}

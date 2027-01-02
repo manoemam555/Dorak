@@ -1,9 +1,8 @@
 from django.core.cache import cache
-from django.test import Client, TestCase
 
 from .models import Clinic, Visit
 from .services import add_to_queue
-
+from django.test import Client, TestCase, override_settings
 
 class PublicTests(TestCase):
     def setUp(self):
@@ -29,7 +28,7 @@ class PublicTests(TestCase):
         response = self.client.post("/c/a/", self.data)
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, visit.token)
-
+    @override_settings(BOOKING_LIMIT=10)
     def test_rate_limit(self):
         for _ in range(10):
             self.client.post("/c/a/", {})

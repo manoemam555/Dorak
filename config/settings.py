@@ -159,3 +159,9 @@ if host:
 
 STATIC_ROOT = BASE_DIR / "staticfiles"
 BOOKING_LIMIT = int(os.environ.get("BOOKING_LIMIT", "10"))
+
+# Temporary public link for testing
+if os.environ.get("TUNNEL") == "1":
+    ALLOWED_HOSTS.append(".trycloudflare.com")
+    CSRF_TRUSTED_ORIGINS = ["https://*.trycloudflare.com"]
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")

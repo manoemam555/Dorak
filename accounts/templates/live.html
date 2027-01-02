@@ -1,0 +1,29 @@
+<script>
+  // Remove CSRF values before comparing, they differ on every request
+  const clean = (html) => html.replace(/name="csrfmiddlewaretoken" value="[^"]*"/g, "");
+
+  async function refreshLive() {
+    try {
+      const response = await fetch(location.href, { cache: "no-store" });
+      // Logged out or subscription expired: reload the whole page
+      if (response.redirected || response.status === 402) {
+        location.reload();
+        return;
+      }
+      if (response.ok) {
+        const text = await response.text();
+        const page = new DOMParser().parseFromString(text, "text/html");
+        const fresh = page.getElementById("live");
+        const live = document.getElementById("live");
+        if (fresh && clean(fresh.innerHTML) !== clean(live.innerHTML)) {
+          live.innerHTML = fresh.innerHTML;
+        }
+      }
+    } catch (error) {
+      console.log("Connection lost, retrying");
+    }
+    setTimeout(refreshLive, 5000);
+  }
+
+  setTimeout(refreshLive, 5000);
+</script>
